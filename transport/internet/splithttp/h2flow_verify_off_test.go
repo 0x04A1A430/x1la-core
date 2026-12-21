@@ -13,7 +13,7 @@ import (
 
 // TestFlowOffLeavesStockWiring (added for bdbac60e) checks the default: with
 // XRAY_XHTTP_FLOW unset and no "h2Flow", ListenXH does not wrap its listener,
-// net/http gets Go's HTTP/2 windows, and the client transport is Go's.
+// net/http gets the server's 16 KiB frame cap and Go's HTTP/2 windows, and the client transport is Go's.
 func TestFlowOffLeavesStockWiring(t *testing.T) {
 	if flowEnabled.Load() {
 		t.Skip("XRAY_XHTTP_FLOW=on in the environment")
@@ -35,8 +35,8 @@ func TestFlowOffLeavesStockWiring(t *testing.T) {
 			if wrapped != tc.wrapped {
 				t.Fatalf("listener wrapped %v, want %v", wrapped, tc.wrapped)
 			}
-			if !tc.wrapped && l.server.HTTP2 != nil {
-				t.Fatalf("ungoverned server HTTP2 config %+v, want Go's defaults", l.server.HTTP2)
+			if !tc.wrapped && (l.server.HTTP2 == nil || l.server.HTTP2.MaxReadFrameSize != defaultH2ServerMaxReadFrameSize) {
+				t.Fatalf("ungoverned server HTTP2 config %+v, want the default 16 KiB frame cap", l.server.HTTP2)
 			}
 			if !tc.wrapped && cfg.h2ReceiveConfig(false) != nil {
 				t.Fatal("ungoverned client gets a non-default HTTP/2 config")
