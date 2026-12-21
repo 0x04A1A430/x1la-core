@@ -1,0 +1,111 @@
+name: Build and Push Docker Image
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Docker image tag (default: release tag without leading v)"
+        required: true
+      latest:
+        description: "Also tag as latest"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set repository and image name to lowercase
+        env:
+          IMAGE_NAME: "${{ github.repository }}"
+        run: |
+          echo "IMAGE_NAME=${IMAGE_NAME,,}" >> "$GITHUB_ENV"
+          echo "FULL_IMAGE_NAME=ghcr.io/${IMAGE_NAME,,}" >> "$GITHUB_ENV"
+
+      - name: Validate and extract tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_LATEST: ${{ inputs.latest }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          REF_NAME: ${{ github.ref_name }}
+          RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          set -euo pipefail
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            SOURCE_TAG="${INPUT_TAG}"
+          else
+            SOURCE_TAG="${RELEASE_TAG:-${REF_NAME}}"
+          fi
+          if [[ -z "${SOURCE_TAG}" ]]; then
+            echo "Error: could not determine a Docker image tag." >&2
+            exit 1
+          fi
+          IMAGE_TAG="${SOURCE_TAG#v}"
+          echo "IMAGE_TAG=${IMAGE_TAG}" >> "$GITHUB_ENV"
+
+          LATEST=false
+          if [[ "${EVENT_NAME}" == "release" && "${RELEASE_PRERELEASE}" == "false" ]]; then
+            LATEST=true
+          fi
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" && "${INPUT_LATEST}" == "true" ]]; then
+            LATEST=true
+          fi
+          echo "LATEST=${LATEST}" >> "$GITHUB_ENV"
+          echo "image=${IMAGE_NAME}:${IMAGE_TAG} latest=${LATEST}"
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build Docker image
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: .github/docker/Dockerfile
+          platforms: |
+            linux/amd64
+            linux/arm64
+          provenance: false
+          outputs: type=image,name=${{ env.FULL_IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
+
+      - name: Create manifest list and push
+        run: |
+          set -euo pipefail
+          docker buildx imagetools create \
+            --tag "${FULL_IMAGE_NAME}:${IMAGE_TAG}" \
+            "${FULL_IMAGE_NAME}@${{ steps.build.outputs.digest }}"
+          if [[ "${LATEST}" == "true" ]]; then
+            docker buildx imagetools create \
+              --tag "${FULL_IMAGE_NAME}:latest" \
+              "${FULL_IMAGE_NAME}:${IMAGE_TAG}"
+          fi
+
+      - name: Inspect image
+        run: |
+          set -euo pipefail
+          docker buildx imagetools inspect "${FULL_IMAGE_NAME}:${IMAGE_TAG}"
+          if [[ "${LATEST}" == "true" ]]; then
+            docker buildx imagetools inspect "${FULL_IMAGE_NAME}:latest"
+          fi

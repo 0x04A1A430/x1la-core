@@ -1,0 +1,4 @@
+contact_links:
+  - name: Issue tracker
+    url: https://github.com/0x04A1A430/x1la-core/issues
+    about: Report x1la-core bugs and custom patch issues here. Upstream Xray-core issues belong to XTLS/Xray-core.

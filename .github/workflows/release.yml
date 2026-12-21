@@ -1,0 +1,166 @@
+name: Build and Release
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  check-assets:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Restore Geodat Cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: resources
+          key: xray-geodat-v2
+
+      - name: Download Geodat if Cache Is Unavailable
+        shell: bash
+        run: |
+          mkdir -p resources
+          hash_file() {
+            if command -v sha256sum >/dev/null 2>&1; then
+              sha256sum "$1" | awk '{print $1}'
+            else
+              shasum -a 256 "$1" | awk '{print $1}'
+            fi
+          }
+          for ASSET in geoip geosite; do
+            DESTINATION="resources/${ASSET}.dat"
+            if [ -s "${DESTINATION}" ]; then
+              continue
+            fi
+            BASE_URL="https://raw.githubusercontent.com/Loyalsoldier/v2ray-rules-dat/release/${ASSET}.dat"
+            curl --fail --show-error --silent --location --retry 5 --retry-all-errors \
+              "${BASE_URL}" -o "${DESTINATION}.tmp"
+            EXPECTED_HASH="$(curl --fail --show-error --silent --location --retry 5 --retry-all-errors \
+              "${BASE_URL}.sha256sum" | awk '{print $1}')"
+            ACTUAL_HASH="$(hash_file "${DESTINATION}.tmp")"
+            if [ -z "${EXPECTED_HASH}" ] || [ "${ACTUAL_HASH}" != "${EXPECTED_HASH}" ]; then
+              echo "SHA-256 mismatch for ${ASSET}.dat" >&2
+              exit 1
+            fi
+            mv "${DESTINATION}.tmp" "${DESTINATION}"
+          done
+
+  build:
+    needs: check-assets
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+            asset: xray-x1la-linux-amd64
+          - goos: linux
+            goarch: arm64
+            asset: xray-x1la-linux-arm64
+    runs-on: ubuntu-latest
+    env:
+      GOOS: ${{ matrix.goos }}
+      GOARCH: ${{ matrix.goarch }}
+      CGO_ENABLED: 0
+      ASSET_NAME: ${{ matrix.asset }}
+    steps:
+      - name: Checkout codebase
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify x1la patches are present
+        run: |
+          set -euo pipefail
+          grep -q 'x1la-custom' core/core.go
+          grep -q 'ApplyTrustedXForwardedFor' common/protocol/http/headers.go
+          grep -q 'PreservePhysicalPeer' transport/internet/system_listener.go
+          echo "x1la patches present"
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: Get project dependencies
+        run: go mod download
+
+      - name: Build Xray
+        run: |
+          mkdir -p build_assets
+          COMMID=$(git describe --always --dirty)
+          # http2legacy keeps x/net's HTTP/2 connection pool (XTLS/Xray-core#6797).
+          go build -tags http2legacy -o build_assets/xray -trimpath -buildvcs=false -gcflags="all=-l=4" -ldflags="-X github.com/xtls/xray-core/core.build=${COMMID} -s -w -buildid=" -v ./main
+
+      - name: Restore Geodat Cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: resources
+          key: xray-geodat-v2
+
+      - name: Verify Geodat Assets
+        run: |
+          test -s resources/geoip.dat
+          test -s resources/geosite.dat
+
+      - name: Smoke test Linux/amd64 binary
+        if: matrix.goarch == 'amd64'
+        run: |
+          set -euo pipefail
+          BIN=build_assets/xray
+          VER="$($BIN version | head -1)"
+          echo "$VER"
+          echo "$VER" | grep -q 'x1la-custom'
+          cat > /tmp/x1la-test.json <<'JSON'
+          {
+            "log": {"loglevel": "warning"},
+            "inbounds": [{"tag": "socks-in", "listen": "127.0.0.1", "port": 10808, "protocol": "socks", "settings": {"auth": "noauth", "udp": true}}],
+            "outbounds": [{"tag": "direct", "protocol": "freedom"}]
+          }
+          JSON
+          $BIN run -test -c /tmp/x1la-test.json
+
+      - name: Add additional assets into package
+        run: |
+          cp resources/geoip.dat resources/geosite.dat build_assets/
+          cp README.md LICENSE X1LA.md build_assets/
+
+      - name: Create ZIP archive and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          pushd build_assets || exit 1
+          zip -9vr "../${ASSET_NAME}.zip" .
+          popd || exit 1
+          cp build_assets/xray "${ASSET_NAME}"
+          sha256sum "${ASSET_NAME}.zip" > "${ASSET_NAME}.zip.sha256"
+          sha256sum "${ASSET_NAME}" > "${ASSET_NAME}.sha256"
+
+      - name: Upload binaries to release
+        uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # v2
+        if: github.event_name == 'release'
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: ./${{ env.ASSET_NAME }}*
+          tag: ${{ github.ref }}
+          file_glob: true
+          overwrite: true
+
+      - name: Upload files to Artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.ASSET_NAME }}
+          path: |
+            ./build_assets/*
+            ./${{ env.ASSET_NAME }}
+            ./${{ env.ASSET_NAME }}.zip
+            ./${{ env.ASSET_NAME }}.sha256
+            ./${{ env.ASSET_NAME }}.zip.sha256

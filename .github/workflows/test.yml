@@ -1,0 +1,162 @@
+name: Tests and Checkings
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check-format-and-proto:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout codebase
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: Check Format
+        run: go run ./infra/vformat/main.go -mode check -pwd ./
+
+      - name: Check Protobuf
+        run: go run ./infra/vprotogen/main.go -mode check -pwd ./
+
+  check-vet:
+    runs-on: ubuntu-latest
+    env:
+      # Vet what ships: release builds keep x/net's HTTP/2 pool (XTLS/Xray-core#6797).
+      GOFLAGS: -tags=http2legacy
+    steps:
+      - name: Checkout codebase
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # go vet needs no authenticated git.
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Vet integration-tagged tests
+        # The process E2E, stress and performance tests sit behind build tags
+        # and are skipped by the plain run above. Naming tags on the command
+        # line replaces GOFLAGS, so http2legacy is repeated.
+        run: go vet -tags 'integration stress performance remnanode_release http2legacy' ./...
+
+  check-assets:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restore Geodat Cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: resources
+          key: xray-geodat-v2
+
+      - name: Download Geodat if Cache Is Unavailable
+        shell: bash
+        run: |
+          mkdir -p resources
+          hash_file() {
+            if command -v sha256sum >/dev/null 2>&1; then
+              sha256sum "$1" | awk '{print $1}'
+            else
+              shasum -a 256 "$1" | awk '{print $1}'
+            fi
+          }
+          for ASSET in geoip geosite; do
+            DESTINATION="resources/${ASSET}.dat"
+            if [ -s "${DESTINATION}" ]; then
+              continue
+            fi
+            BASE_URL="https://raw.githubusercontent.com/Loyalsoldier/v2ray-rules-dat/release/${ASSET}.dat"
+            curl --fail --show-error --silent --location --retry 5 --retry-all-errors \
+              "${BASE_URL}" -o "${DESTINATION}.tmp"
+            EXPECTED_HASH="$(curl --fail --show-error --silent --location --retry 5 --retry-all-errors \
+              "${BASE_URL}.sha256sum" | awk '{print $1}')"
+            ACTUAL_HASH="$(hash_file "${DESTINATION}.tmp")"
+            if [ -z "${EXPECTED_HASH}" ] || [ "${ACTUAL_HASH}" != "${EXPECTED_HASH}" ]; then
+              echo "SHA-256 mismatch for ${ASSET}.dat" >&2
+              exit 1
+            fi
+            mv "${DESTINATION}.tmp" "${DESTINATION}"
+          done
+
+  test:
+    needs: check-assets
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    env:
+      # Test what ships: release builds keep x/net's HTTP/2 pool (XTLS/Xray-core#6797).
+      GOFLAGS: -tags=http2legacy
+    steps:
+      - name: Checkout codebase
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: Restore Geodat Cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: resources
+          key: xray-geodat-v2
+
+      - name: Download Geodat if Cache Is Unavailable
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p resources
+          hash_file() {
+            if command -v sha256sum >/dev/null 2>&1; then
+              sha256sum "$1" | awk '{print $1}'
+            else
+              shasum -a 256 "$1" | awk '{print $1}'
+            fi
+          }
+          for ASSET in geoip geosite; do
+            DESTINATION="resources/${ASSET}.dat"
+            if [ -s "${DESTINATION}" ]; then
+              continue
+            fi
+            BASE_URL="https://raw.githubusercontent.com/Loyalsoldier/v2ray-rules-dat/release/${ASSET}.dat"
+            curl --fail --show-error --silent --location --retry 5 --retry-all-errors \
+              -H "Authorization: Bearer ${GH_TOKEN}" "${BASE_URL}" -o "${DESTINATION}.tmp"
+            EXPECTED_HASH="$(curl --fail --show-error --silent --location --retry 5 --retry-all-errors \
+              -H "Authorization: Bearer ${GH_TOKEN}" "${BASE_URL}.sha256sum" | awk '{print $1}')"
+            ACTUAL_HASH="$(hash_file "${DESTINATION}.tmp")"
+            if [ -z "${EXPECTED_HASH}" ] || [ "${ACTUAL_HASH}" != "${EXPECTED_HASH}" ]; then
+              echo "SHA-256 mismatch for ${ASSET}.dat" >&2
+              exit 1
+            fi
+            mv "${DESTINATION}.tmp" "${DESTINATION}"
+          done
+
+      - name: Test
+        run: go test -timeout 1h ./...

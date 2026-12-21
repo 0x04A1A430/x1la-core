@@ -1,0 +1,665 @@
+// SPDX-License-Identifier: MPL-2.0
+
+package mplsmux
+
+import (
+	"errors"
+	"io"
+	"net"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+const (
+	acceptBacklog = 512
+	writeBacklog  = 256
+)
+
+type outboundFrame struct {
+	encoded []byte
+	result  chan error
+}
+
+type Session struct {
+	conn   io.ReadWriteCloser
+	config Config
+	client bool
+
+	nextStreamID   atomic.Uint32
+	streamsMu      sync.Mutex
+	streams        map[uint32]*Stream
+	accepts        chan *Stream
+	acceptSubmitMu sync.Mutex
+
+	writeQueue chan outboundFrame
+	submitMu   sync.Mutex
+	done       chan struct{}
+	closeOnce  sync.Once
+	loops      sync.WaitGroup
+	errorMu    sync.Mutex
+	lastError  error
+
+	receiveMu      sync.Mutex
+	receiveUsed    int
+	receiveChanged chan struct{}
+
+	acceptMu       sync.Mutex
+	acceptDeadline time.Time
+	acceptChanged  chan struct{}
+
+	lastReceive atomic.Int64
+	readHeader  [frameHeaderSize]byte
+}
+
+func newSession(conn io.ReadWriteCloser, config *Config, client bool) (*Session, error) {
+	if conn == nil {
+		return nil, errors.New("SMUX connection is required")
+	}
+	if config == nil {
+		config = DefaultConfig()
+	}
+	if err := validateConfig(config); err != nil {
+		return nil, err
+	}
+	session := &Session{
+		conn:           conn,
+		config:         *config,
+		client:         client,
+		streams:        make(map[uint32]*Stream),
+		accepts:        make(chan *Stream, acceptBacklog),
+		writeQueue:     make(chan outboundFrame, writeBacklog),
+		done:           make(chan struct{}),
+		receiveChanged: make(chan struct{}, 1),
+		acceptChanged:  make(chan struct{}),
+	}
+	if client {
+		session.nextStreamID.Store(1)
+	}
+	if !session.config.KeepAliveDisabled {
+		session.lastReceive.Store(time.Now().UnixNano())
+	}
+	loopCount := 2
+	if !session.config.KeepAliveDisabled {
+		loopCount++
+	}
+	session.loops.Add(loopCount)
+	go func() {
+		defer session.loops.Done()
+		session.writeLoop()
+	}()
+	go func() {
+		defer session.loops.Done()
+		session.readLoop()
+	}()
+	if !session.config.KeepAliveDisabled {
+		go func() {
+			defer session.loops.Done()
+			session.keepaliveLoop()
+		}()
+	}
+	return session, nil
+}
+
+func (s *Session) OpenStream() (*Stream, error) {
+	stream, err := s.newOutboundStream()
+	if err != nil {
+		return nil, err
+	}
+	s.streamsMu.Lock()
+	s.streams[stream.id] = stream
+	s.streamsMu.Unlock()
+	return s.finishOutboundStream(stream)
+}
+
+// OpenStreamWithAccounting atomically transfers one pending pool reservation
+// to the published stream count before the potentially blocking carrier write.
+func (s *Session) OpenStreamWithAccounting(accounted func(publish func())) (*Stream, error) {
+	if accounted == nil {
+		return nil, errors.New("SMUX stream accounting callback is required")
+	}
+	stream, err := s.newOutboundStream()
+	if err != nil {
+		return nil, err
+	}
+	accounted(func() {
+		s.streamsMu.Lock()
+		s.streams[stream.id] = stream
+		s.streamsMu.Unlock()
+	})
+	return s.finishOutboundStream(stream)
+}
+
+func (s *Session) newOutboundStream() (*Stream, error) {
+	if s.IsClosed() {
+		return nil, s.terminalError()
+	}
+	streamID := s.nextStreamID.Add(2)
+	if streamID < 2 {
+		return nil, errors.New("SMUX stream ID space exhausted")
+	}
+	return newStream(s, streamID), nil
+}
+
+func (s *Session) finishOutboundStream(stream *Stream) (*Stream, error) {
+	if err := s.submitResult(frameOpen, stream.id, nil, time.Time{}, stream.writeResult); err != nil {
+		s.removeStream(stream.id)
+		stream.sessionStoppedAndDrain()
+		return nil, err
+	}
+	s.streamsMu.Lock()
+	if s.streams[stream.id] != stream || s.IsClosed() {
+		s.streamsMu.Unlock()
+		stream.sessionStoppedAndDrain()
+		return nil, s.terminalError()
+	}
+	stream.applicationOwned = true
+	s.streamsMu.Unlock()
+	return stream, nil
+}
+
+func (s *Session) Open() (io.ReadWriteCloser, error) {
+	return s.OpenStream()
+}
+
+func (s *Session) AcceptStream() (*Stream, error) {
+	for {
+		if s.IsClosed() {
+			return nil, s.terminalError()
+		}
+		deadline, changed := s.acceptState()
+		deadlineChannel, stopTimer := deadlineSignal(deadline)
+		select {
+		case stream := <-s.accepts:
+			stopTimer()
+			s.streamsMu.Lock()
+			if s.IsClosed() {
+				s.streamsMu.Unlock()
+				return nil, s.terminalError()
+			}
+			if s.streams[stream.id] != stream {
+				s.streamsMu.Unlock()
+				continue
+			}
+			stream.applicationOwned = true
+			s.streamsMu.Unlock()
+			return stream, nil
+		case <-changed:
+			stopTimer()
+			continue
+		case <-deadlineChannel:
+			stopTimer()
+			return nil, ErrTimeout
+		case <-s.done:
+			stopTimer()
+			return nil, s.terminalError()
+		}
+	}
+}
+
+func (s *Session) Accept() (io.ReadWriteCloser, error) {
+	return s.AcceptStream()
+}
+
+func (s *Session) Close() error {
+	s.fail(io.ErrClosedPipe)
+	s.loops.Wait()
+	return nil
+}
+
+func (s *Session) CloseChan() <-chan struct{} {
+	return s.done
+}
+
+func (s *Session) IsClosed() bool {
+	select {
+	case <-s.done:
+		return true
+	default:
+		return false
+	}
+}
+
+func (s *Session) NumStreams() int {
+	if s.IsClosed() {
+		return 0
+	}
+	s.streamsMu.Lock()
+	defer s.streamsMu.Unlock()
+	return len(s.streams)
+}
+
+func (s *Session) SetDeadline(deadline time.Time) error {
+	s.acceptMu.Lock()
+	s.acceptDeadline = deadline
+	close(s.acceptChanged)
+	s.acceptChanged = make(chan struct{})
+	s.acceptMu.Unlock()
+	return nil
+}
+
+func (s *Session) LocalAddr() net.Addr {
+	if connection, ok := s.conn.(interface{ LocalAddr() net.Addr }); ok {
+		return connection.LocalAddr()
+	}
+	return nil
+}
+
+func (s *Session) RemoteAddr() net.Addr {
+	if connection, ok := s.conn.(interface{ RemoteAddr() net.Addr }); ok {
+		return connection.RemoteAddr()
+	}
+	return nil
+}
+
+func (s *Session) writeLoop() {
+	for {
+		select {
+		case request := <-s.writeQueue:
+			err := s.writeFrame(request.encoded)
+			releaseFrameBuffer(request.encoded)
+			request.result <- err
+			if err != nil {
+				s.fail(err)
+				s.failQueuedWrites(err)
+				return
+			}
+		case <-s.done:
+			s.failQueuedWrites(s.terminalError())
+			return
+		}
+	}
+}
+
+func (s *Session) writeFrame(encoded []byte) error {
+	for len(encoded) > 0 {
+		written, err := s.conn.Write(encoded)
+		if written > 0 {
+			encoded = encoded[written:]
+		}
+		if err != nil {
+			return err
+		}
+		if written == 0 {
+			return io.ErrShortWrite
+		}
+	}
+	return nil
+}
+
+func (s *Session) submitResult(command frameCommand, streamID uint32, payload []byte, deadline time.Time, result chan error) error {
+	return s.submitWithStateResult(command, streamID, payload, func() (time.Time, <-chan struct{}, error) {
+		return deadline, nil, nil
+	}, result)
+}
+
+func (s *Session) trySubmitControl(command frameCommand, streamID uint32) bool {
+	encoded := acquireFrameBuffer(frameHeaderSize)
+	encodeFrameHeader((*[frameHeaderSize]byte)(encoded), command, streamID, 0)
+	request := outboundFrame{encoded: encoded, result: make(chan error, 1)}
+
+	s.submitMu.Lock()
+	defer s.submitMu.Unlock()
+	if s.IsClosed() {
+		releaseFrameBuffer(encoded)
+		return false
+	}
+	select {
+	case s.writeQueue <- request:
+		return true
+	default:
+		releaseFrameBuffer(encoded)
+		return false
+	}
+}
+
+func (s *Session) submitWithStateResult(command frameCommand, streamID uint32, payload []byte, state func() (time.Time, <-chan struct{}, error), result chan error) error {
+	// A timed-out or failed submit may return while the writer is still finishing
+	// the queued frame. Give the writer private storage so callers may immediately
+	// reuse their buffer without racing the carrier write.
+	encoded := acquireFrameBuffer(frameHeaderSize + len(payload))
+	encodeFrameHeader((*[frameHeaderSize]byte)(encoded[:frameHeaderSize]), command, streamID, len(payload))
+	copy(encoded[frameHeaderSize:], payload)
+	request := outboundFrame{encoded: encoded, result: result}
+	for {
+		deadline, changed, err := state()
+		if err != nil {
+			releaseFrameBuffer(encoded)
+			return err
+		}
+		deadlineChannel, stopTimer := deadlineSignal(deadline)
+		s.submitMu.Lock()
+		if s.IsClosed() {
+			s.submitMu.Unlock()
+			stopTimer()
+			releaseFrameBuffer(encoded)
+			return s.terminalError()
+		}
+		select {
+		case s.writeQueue <- request:
+			s.submitMu.Unlock()
+			stopTimer()
+			goto queued
+		case <-deadlineChannel:
+			s.submitMu.Unlock()
+			stopTimer()
+			releaseFrameBuffer(encoded)
+			return ErrTimeout
+		case <-changed:
+			s.submitMu.Unlock()
+			stopTimer()
+		case <-s.done:
+			s.submitMu.Unlock()
+			stopTimer()
+			releaseFrameBuffer(encoded)
+			return s.terminalError()
+		}
+	}
+
+queued:
+	for {
+		// Once a frame is queued, its carrier write decides whether those bytes
+		// were accepted. Prefer a concurrently completed write over the terminal
+		// session error, while still letting Close unblock a stuck carrier.
+		deadline, changed, _ := state()
+		deadlineChannel, stopTimer := deadlineSignal(deadline)
+		select {
+		case err := <-request.result:
+			stopTimer()
+			return err
+		case <-deadlineChannel:
+			stopTimer()
+			return ErrTimeout
+		case <-changed:
+			stopTimer()
+		case <-s.done:
+			stopTimer()
+			return <-request.result
+		}
+	}
+}
+
+func (s *Session) failQueuedWrites(err error) {
+	for {
+		select {
+		case request := <-s.writeQueue:
+			releaseFrameBuffer(request.encoded)
+			request.result <- err
+		default:
+			return
+		}
+	}
+}
+
+func (s *Session) readLoop() {
+	for {
+		if _, err := io.ReadFull(s.conn, s.readHeader[:]); err != nil {
+			s.fail(err)
+			return
+		}
+		if !s.config.KeepAliveDisabled {
+			s.lastReceive.Store(time.Now().UnixNano())
+		}
+		header, err := decodeFrameHeader(&s.readHeader)
+		if err != nil || !s.validInboundFrame(header) {
+			s.fail(ErrInvalidProtocol)
+			return
+		}
+		switch header.command {
+		case frameOpen:
+			s.acceptRemoteStream(header.streamID)
+		case frameClose:
+			if stream := s.lookupStream(header.streamID); stream != nil {
+				stream.remoteStopped()
+			}
+		case frameHalfClose:
+			if stream := s.lookupStream(header.streamID); stream != nil {
+				stream.remoteWriteStopped()
+			}
+		case frameData:
+			if header.length == 0 {
+				continue
+			}
+			length := int(header.length)
+			if !s.reserveReceive(length) {
+				return
+			}
+			payload := acquireReceiveBuffer(length)
+			if err := payload.readFullFrom(s.conn, length); err != nil {
+				releaseReceiveBuffer(payload)
+				s.releaseReceive(length)
+				s.fail(err)
+				return
+			}
+			stream := s.lookupStream(header.streamID)
+			if stream == nil {
+				releaseReceiveBuffer(payload)
+				s.releaseReceive(length)
+				continue
+			}
+			if !stream.acceptsData() {
+				releaseReceiveBuffer(payload)
+				s.releaseReceive(length)
+				_ = stream.Abort()
+				continue
+			}
+			enqueueResult := stream.enqueueWithTimeout(payload, s.config.StreamStallTimeout)
+			if enqueueResult == streamEnqueueQueued {
+				continue
+			}
+			releaseReceiveBuffer(payload)
+			s.releaseReceive(length)
+			if enqueueResult == streamEnqueueStalled {
+				if err := stream.Abort(); err != nil {
+					return
+				}
+			}
+		case frameKeepalive:
+		}
+	}
+}
+
+func (s *Session) acceptRemoteStream(streamID uint32) {
+	s.acceptSubmitMu.Lock()
+	defer s.acceptSubmitMu.Unlock()
+	if s.IsClosed() {
+		return
+	}
+	s.streamsMu.Lock()
+	if _, exists := s.streams[streamID]; exists {
+		s.streamsMu.Unlock()
+		return
+	}
+	stream := newStream(s, streamID)
+	s.streams[streamID] = stream
+	s.streamsMu.Unlock()
+	select {
+	case s.accepts <- stream:
+	case <-s.done:
+	}
+}
+
+func (s *Session) validInboundFrame(header frameHeader) bool {
+	if header.command == frameKeepalive {
+		return header.streamID == 0
+	}
+	if header.command == frameHalfClose {
+		return s.config.LogicalHalfClose && header.streamID != 0 && header.length == 0
+	}
+	if header.streamID == 0 {
+		return false
+	}
+	if header.command != frameOpen {
+		return true
+	}
+	peerUsesOddIDs := !s.client
+	return (header.streamID%2 == 1) == peerUsesOddIDs
+}
+
+func (s *Session) lookupStream(streamID uint32) *Stream {
+	s.streamsMu.Lock()
+	defer s.streamsMu.Unlock()
+	return s.streams[streamID]
+}
+
+func (s *Session) removeStream(streamID uint32) {
+	s.streamsMu.Lock()
+	delete(s.streams, streamID)
+	s.streamsMu.Unlock()
+}
+
+func (s *Session) reserveReceive(size int) bool {
+	if size > s.config.MaxReceiveBuffer {
+		s.fail(ErrInvalidProtocol)
+		return false
+	}
+	for {
+		s.receiveMu.Lock()
+		// The frame header is already consumed. Finish this valid frame before
+		// applying backpressure, matching SMUX v1's bounded one-frame overshoot.
+		if s.receiveUsed <= s.config.MaxReceiveBuffer {
+			s.receiveUsed += size
+			s.receiveMu.Unlock()
+			return true
+		}
+		changed := s.receiveChanged
+		s.receiveMu.Unlock()
+		select {
+		case <-changed:
+		case <-s.done:
+			return false
+		}
+	}
+}
+
+func (s *Session) releaseReceive(size int) {
+	if size <= 0 {
+		return
+	}
+	s.receiveMu.Lock()
+	s.receiveUsed -= size
+	if s.receiveUsed < 0 {
+		s.receiveUsed = 0
+	}
+	notify(s.receiveChanged)
+	s.receiveMu.Unlock()
+}
+
+func (s *Session) fail(err error) {
+	if err == nil {
+		err = io.ErrClosedPipe
+	}
+	s.closeOnce.Do(func() {
+		s.errorMu.Lock()
+		s.lastError = err
+		s.errorMu.Unlock()
+		close(s.done)
+		_ = s.conn.Close()
+
+		// Closing done wakes submitters parked on a full queue. The mutex is a
+		// barrier: after it is acquired no submitter can still transfer a frame
+		// into writeQueue, so the final drain owns every frame left there.
+		s.submitMu.Lock()
+		s.submitMu.Unlock()
+		s.failQueuedWrites(err)
+
+		s.receiveMu.Lock()
+		notify(s.receiveChanged)
+		s.receiveMu.Unlock()
+		s.acceptMu.Lock()
+		close(s.acceptChanged)
+		s.acceptChanged = make(chan struct{})
+		s.acceptMu.Unlock()
+
+		// Closing done wakes a producer blocked on a full accept backlog. This
+		// barrier guarantees that no remote OPEN can publish after the drain.
+		s.acceptSubmitMu.Lock()
+		s.acceptSubmitMu.Unlock()
+		for {
+			select {
+			case <-s.accepts:
+			default:
+				goto acceptsDrained
+			}
+		}
+
+	acceptsDrained:
+		var privateStreams []*Stream
+		var applicationStreams []*Stream
+		s.streamsMu.Lock()
+		for streamID, stream := range s.streams {
+			if stream.applicationOwned {
+				applicationStreams = append(applicationStreams, stream)
+				continue
+			}
+			delete(s.streams, streamID)
+			privateStreams = append(privateStreams, stream)
+		}
+		s.streamsMu.Unlock()
+		for _, stream := range applicationStreams {
+			stream.sessionStopped()
+		}
+		for _, stream := range privateStreams {
+			stream.sessionStoppedAndDrain()
+		}
+	})
+}
+
+func (s *Session) terminalError() error {
+	s.errorMu.Lock()
+	defer s.errorMu.Unlock()
+	if s.lastError == nil {
+		return io.ErrClosedPipe
+	}
+	return s.lastError
+}
+
+func (s *Session) keepaliveLoop() {
+	ticker := time.NewTicker(s.config.KeepAliveInterval)
+	defer ticker.Stop()
+	result := make(chan error, 1)
+	for {
+		select {
+		case now := <-ticker.C:
+			lastReceive := time.Unix(0, s.lastReceive.Load())
+			if now.Sub(lastReceive) > s.config.KeepAliveTimeout {
+				s.fail(ErrTimeout)
+				return
+			}
+			// A heartbeat is only late once the peer-liveness window expires. Using
+			// the (usually much shorter) send interval here makes a healthy session
+			// fail merely because the writer or scheduler was delayed for one tick.
+			if err := s.submitResult(frameKeepalive, 0, nil, now.Add(s.config.KeepAliveTimeout), result); err != nil {
+				s.fail(err)
+				return
+			}
+		case <-s.done:
+			return
+		}
+	}
+}
+
+func (s *Session) acceptState() (time.Time, <-chan struct{}) {
+	s.acceptMu.Lock()
+	defer s.acceptMu.Unlock()
+	return s.acceptDeadline, s.acceptChanged
+}
+
+func deadlineSignal(deadline time.Time) (<-chan time.Time, func()) {
+	if deadline.IsZero() {
+		return nil, func() {}
+	}
+	duration := time.Until(deadline)
+	if duration < 0 {
+		duration = 0
+	}
+	timer := time.NewTimer(duration)
+	return timer.C, func() {
+		if !timer.Stop() {
+			select {
+			case <-timer.C:
+			default:
+			}
+		}
+	}
+}

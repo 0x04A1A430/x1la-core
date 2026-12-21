@@ -1,0 +1,2237 @@
+{
+  "360": {
+    "error": "transport/internet/reality: Current fingerprint 360Browser7.5 does not support TLS 1.3, REALITY handshake cannot establish."
+  },
+  "android": {
+    "error": "transport/internet/reality: Current fingerprint Android11 does not support TLS 1.3, REALITY handshake cannot establish."
+  },
+  "chrome": {
+    "sha256": "3d82dd088b5e5885caae1604bc4620ed36c6c30a362dcefd91f92bcb0c289677",
+    "length": 2015,
+    "extensions": [
+      27242,
+      65037,
+      35,
+      23,
+      5,
+      0,
+      43,
+      65281,
+      51764,
+      11,
+      10,
+      17613,
+      45,
+      18,
+      27,
+      13,
+      16,
+      51,
+      56026
+    ],
+    "groups": [
+      27242,
+      4588,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x6a6a/1",
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      31354,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "edge": {
+    "sha256": "d7114c724febfef6002e4d51d46fb610d8763d281c86b528cdc76fb3f8277fc8",
+    "length": 1825,
+    "extensions": [
+      27242,
+      65037,
+      35,
+      23,
+      5,
+      0,
+      43,
+      65281,
+      11,
+      10,
+      17613,
+      45,
+      18,
+      27,
+      13,
+      16,
+      51,
+      56026
+    ],
+    "groups": [
+      27242,
+      4588,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x6a6a/1",
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      31354,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "firefox": {
+    "sha256": "a41ff06b4e96ba22327a67c916eaccbdea81ea678b708bde5295e0cf781661c2",
+    "length": 1889,
+    "extensions": [
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      34,
+      18,
+      51,
+      43,
+      13,
+      45,
+      28,
+      27,
+      65037
+    ],
+    "groups": [
+      4588,
+      29,
+      23,
+      24,
+      25
+    ],
+    "keyShares": [
+      "0x11ec/1216",
+      "0x001d/32",
+      "0x0017/65"
+    ],
+    "versions": [
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "hello360_11_0": {
+    "sha256": "2da2bafe81b0e2c551c963dcae23f61a52863a1a8c1a6234697352cd80fb3132",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      13,
+      18,
+      30032,
+      51,
+      45,
+      43,
+      27,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "hello360_7_5": {
+    "error": "transport/internet/reality: Current fingerprint 360Browser7.5 does not support TLS 1.3, REALITY handshake cannot establish."
+  },
+  "hello360_auto": {
+    "error": "transport/internet/reality: Current fingerprint 360Browser7.5 does not support TLS 1.3, REALITY handshake cannot establish."
+  },
+  "helloandroid_11_okhttp": {
+    "error": "transport/internet/reality: Current fingerprint Android11 does not support TLS 1.3, REALITY handshake cannot establish."
+  },
+  "hellochrome_100": {
+    "sha256": "a9b99fd071d574f897f5b55fbcc01a5926e5b4bff446d0c20878563a905e9749",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      17513,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "hellochrome_100_psk": {
+    "error": "transport/internet/reality: REALITY: failed to build the ClientHello \u003e tls: empty psk detected; remove the psk extension for this connection or set OmitEmptyPsk to true to conceal it in utls"
+  },
+  "hellochrome_102": {
+    "sha256": "a9b99fd071d574f897f5b55fbcc01a5926e5b4bff446d0c20878563a905e9749",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      17513,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "hellochrome_106_shuffle": {
+    "sha256": "5da364ff760d0adcfc731bdb41c88646cb17a6ce5511196ebd433f1da1cdf6ad",
+    "length": 517,
+    "extensions": [
+      27242,
+      17513,
+      35,
+      23,
+      5,
+      0,
+      45,
+      65281,
+      27,
+      11,
+      10,
+      43,
+      18,
+      13,
+      16,
+      51,
+      56026,
+      21
+    ],
+    "groups": [
+      27242,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x6a6a/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      31354,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "hellochrome_112_psk_shuf": {
+    "error": "transport/internet/reality: REALITY: failed to build the ClientHello \u003e tls: empty psk detected; remove the psk extension for this connection or set OmitEmptyPsk to true to conceal it in utls"
+  },
+  "hellochrome_114_padding_psk_shuf": {
+    "error": "transport/internet/reality: REALITY: failed to build the ClientHello \u003e tls: empty psk detected; remove the psk extension for this connection or set OmitEmptyPsk to true to conceal it in utls"
+  },
+  "hellochrome_115_pq": {
+    "sha256": "492d34eb95895f1d1ec257c72d0d4151354dec4b97a3afa06c91e3caf0c7386f",
+    "length": 1531,
+    "extensions": [
+      27242,
+      17513,
+      35,
+      23,
+      5,
+      0,
+      45,
+      65281,
+      27,
+      11,
+      10,
+      43,
+      18,
+      13,
+      16,
+      51,
+      56026
+    ],
+    "groups": [
+      27242,
+      25497,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x6a6a/1",
+      "0x6399/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      31354,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "hellochrome_115_pq_psk": {
+    "error": "transport/internet/reality: REALITY: failed to build the ClientHello \u003e tls: empty psk detected; remove the psk extension for this connection or set OmitEmptyPsk to true to conceal it in utls"
+  },
+  "hellochrome_120": {
+    "sha256": "f2ff7f10714e727dbd5fdbae050363f8e22db6e7083f71a384b634954f3babbf",
+    "length": 531,
+    "extensions": [
+      27242,
+      65037,
+      35,
+      23,
+      5,
+      0,
+      43,
+      65281,
+      17513,
+      11,
+      10,
+      27,
+      45,
+      18,
+      13,
+      16,
+      51,
+      56026
+    ],
+    "groups": [
+      27242,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x6a6a/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      31354,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "hellochrome_120_pq": {
+    "sha256": "bd2deb5aa9cabccf67f27857c9631a92cdd4bed6182e4c7ccfbe63190d786198",
+    "length": 1817,
+    "extensions": [
+      27242,
+      65037,
+      35,
+      23,
+      5,
+      0,
+      43,
+      65281,
+      17513,
+      11,
+      10,
+      27,
+      45,
+      18,
+      13,
+      16,
+      51,
+      56026
+    ],
+    "groups": [
+      27242,
+      25497,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x6a6a/1",
+      "0x6399/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      31354,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "hellochrome_131": {
+    "sha256": "a3cf89fe20fa2899f2bd10ee9cdf7105e59675d73201edab8e9adf67b9bd3903",
+    "length": 1817,
+    "extensions": [
+      27242,
+      65037,
+      35,
+      23,
+      5,
+      0,
+      43,
+      65281,
+      17513,
+      11,
+      10,
+      27,
+      45,
+      18,
+      13,
+      16,
+      51,
+      56026
+    ],
+    "groups": [
+      27242,
+      4588,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x6a6a/1",
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      31354,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "hellochrome_133": {
+    "sha256": "4948d9b9e81ef00ea5cc3d0f5be2d60ba599c4d1424d5990af4d6aa757f66908",
+    "length": 1817,
+    "extensions": [
+      27242,
+      65037,
+      35,
+      23,
+      5,
+      0,
+      43,
+      65281,
+      17613,
+      11,
+      10,
+      27,
+      45,
+      18,
+      13,
+      16,
+      51,
+      56026
+    ],
+    "groups": [
+      27242,
+      4588,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x6a6a/1",
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      31354,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "hellochrome_155": {
+    "sha256": "3d82dd088b5e5885caae1604bc4620ed36c6c30a362dcefd91f92bcb0c289677",
+    "length": 2015,
+    "extensions": [
+      27242,
+      65037,
+      35,
+      23,
+      5,
+      0,
+      43,
+      65281,
+      51764,
+      11,
+      10,
+      17613,
+      45,
+      18,
+      27,
+      13,
+      16,
+      51,
+      56026
+    ],
+    "groups": [
+      27242,
+      4588,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x6a6a/1",
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      31354,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "hellochrome_58": {
+    "error": "transport/internet/reality: Current fingerprint Chrome58 does not support TLS 1.3, REALITY handshake cannot establish."
+  },
+  "hellochrome_62": {
+    "error": "transport/internet/reality: Current fingerprint Chrome62 does not support TLS 1.3, REALITY handshake cannot establish."
+  },
+  "hellochrome_70": {
+    "sha256": "814a7d19825411fa58468d2195c82d294184d81ec1669ace6e4b81f7731ebdf6",
+    "length": 517,
+    "extensions": [
+      19018,
+      65281,
+      0,
+      23,
+      35,
+      13,
+      5,
+      18,
+      16,
+      30032,
+      11,
+      51,
+      45,
+      43,
+      10,
+      27,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "hellochrome_72": {
+    "sha256": "b62113c14f93642431e34bb58f9da1c5b46a8ff45a27d1ae3135467e5d3dcb7f",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "hellochrome_83": {
+    "sha256": "c4751e174764ae069151d66c5af473080986a912dd361ca20d009084b3c0db27",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "hellochrome_87": {
+    "sha256": "c4751e174764ae069151d66c5af473080986a912dd361ca20d009084b3c0db27",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "hellochrome_96": {
+    "sha256": "2c7d22abdd95bfd0d9121745005c66002c3a1b1a115f568fc158ed37673b336c",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      17513,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "hellochrome_auto": {
+    "sha256": "3d82dd088b5e5885caae1604bc4620ed36c6c30a362dcefd91f92bcb0c289677",
+    "length": 2015,
+    "extensions": [
+      27242,
+      65037,
+      35,
+      23,
+      5,
+      0,
+      43,
+      65281,
+      51764,
+      11,
+      10,
+      17613,
+      45,
+      18,
+      27,
+      13,
+      16,
+      51,
+      56026
+    ],
+    "groups": [
+      27242,
+      4588,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x6a6a/1",
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      31354,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "helloedge_106": {
+    "sha256": "a9b99fd071d574f897f5b55fbcc01a5926e5b4bff446d0c20878563a905e9749",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      17513,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "helloedge_85": {
+    "sha256": "c4751e174764ae069151d66c5af473080986a912dd361ca20d009084b3c0db27",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "helloedge_auto": {
+    "sha256": "d7114c724febfef6002e4d51d46fb610d8763d281c86b528cdc76fb3f8277fc8",
+    "length": 1825,
+    "extensions": [
+      27242,
+      65037,
+      35,
+      23,
+      5,
+      0,
+      43,
+      65281,
+      11,
+      10,
+      17613,
+      45,
+      18,
+      27,
+      13,
+      16,
+      51,
+      56026
+    ],
+    "groups": [
+      27242,
+      4588,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x6a6a/1",
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      31354,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "hellofirefox_102": {
+    "sha256": "169ac1a89eab6ca61faba41a1ea4174aa6469e82819a0a052669c2b172c044cb",
+    "length": 517,
+    "extensions": [
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      34,
+      51,
+      43,
+      13,
+      45,
+      28,
+      21
+    ],
+    "groups": [
+      29,
+      23,
+      24,
+      25,
+      256,
+      257
+    ],
+    "keyShares": [
+      "0x001d/32",
+      "0x0017/65"
+    ],
+    "versions": [
+      772,
+      771
+    ],
+    "alpn": [
+      "h2"
+    ]
+  },
+  "hellofirefox_105": {
+    "sha256": "ea73b33438ef446ca57cfba2cbbce6545fbd2b0ea2a059e0291bea35c84c77a8",
+    "length": 517,
+    "extensions": [
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      34,
+      51,
+      43,
+      13,
+      45,
+      28,
+      21
+    ],
+    "groups": [
+      29,
+      23,
+      24,
+      25,
+      256,
+      257
+    ],
+    "keyShares": [
+      "0x001d/32",
+      "0x0017/65"
+    ],
+    "versions": [
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "hellofirefox_120": {
+    "sha256": "b1003792f170117b6c2692444239acd374462913e2c7ff19db4790bf2645fe41",
+    "length": 659,
+    "extensions": [
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      34,
+      51,
+      43,
+      13,
+      45,
+      28,
+      65037
+    ],
+    "groups": [
+      29,
+      23,
+      24,
+      25,
+      256,
+      257
+    ],
+    "keyShares": [
+      "0x001d/32",
+      "0x0017/65"
+    ],
+    "versions": [
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "hellofirefox_148": {
+    "sha256": "1d0a94506957707f6578fb836d9db0ad9ee86dc6a7eb552438bcfaa86a3f682f",
+    "length": 1886,
+    "extensions": [
+      0,
+      23,
+      65281,
+      10,
+      11,
+      16,
+      5,
+      34,
+      18,
+      51,
+      43,
+      13,
+      28,
+      27,
+      65037
+    ],
+    "groups": [
+      4588,
+      29,
+      23,
+      24,
+      25,
+      256,
+      257
+    ],
+    "keyShares": [
+      "0x11ec/1216",
+      "0x001d/32",
+      "0x0017/65"
+    ],
+    "versions": [
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "hellofirefox_55": {
+    "error": "transport/internet/reality: Current fingerprint Firefox55 does not support TLS 1.3, REALITY handshake cannot establish."
+  },
+  "hellofirefox_56": {
+    "error": "transport/internet/reality: Current fingerprint Firefox56 does not support TLS 1.3, REALITY handshake cannot establish."
+  },
+  "hellofirefox_63": {
+    "sha256": "ce4220fc4f9638224d111deb5569733b847f919834cc049d58f5cabecf602f7f",
+    "length": 517,
+    "extensions": [
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      51,
+      43,
+      13,
+      45,
+      28,
+      21
+    ],
+    "groups": [
+      29,
+      23,
+      24,
+      25,
+      256,
+      257
+    ],
+    "keyShares": [
+      "0x001d/32",
+      "0x0017/65"
+    ],
+    "versions": [
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "hellofirefox_65": {
+    "sha256": "ce4220fc4f9638224d111deb5569733b847f919834cc049d58f5cabecf602f7f",
+    "length": 517,
+    "extensions": [
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      51,
+      43,
+      13,
+      45,
+      28,
+      21
+    ],
+    "groups": [
+      29,
+      23,
+      24,
+      25,
+      256,
+      257
+    ],
+    "keyShares": [
+      "0x001d/32",
+      "0x0017/65"
+    ],
+    "versions": [
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "hellofirefox_99": {
+    "sha256": "a4b6c8cdd80a28f2adfb34556fab287d8f171020420926aa12b706ab33a42ef9",
+    "length": 517,
+    "extensions": [
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      34,
+      51,
+      43,
+      13,
+      45,
+      28,
+      21
+    ],
+    "groups": [
+      29,
+      23,
+      24,
+      25,
+      256,
+      257
+    ],
+    "keyShares": [
+      "0x001d/32",
+      "0x0017/65"
+    ],
+    "versions": [
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "hellofirefox_auto": {
+    "sha256": "a41ff06b4e96ba22327a67c916eaccbdea81ea678b708bde5295e0cf781661c2",
+    "length": 1889,
+    "extensions": [
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      34,
+      18,
+      51,
+      43,
+      13,
+      45,
+      28,
+      27,
+      65037
+    ],
+    "groups": [
+      4588,
+      29,
+      23,
+      24,
+      25
+    ],
+    "keyShares": [
+      "0x11ec/1216",
+      "0x001d/32",
+      "0x0017/65"
+    ],
+    "versions": [
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "helloios_11_1": {
+    "error": "transport/internet/reality: Current fingerprint iOS111 does not support TLS 1.3, REALITY handshake cannot establish."
+  },
+  "helloios_12_1": {
+    "error": "transport/internet/reality: Current fingerprint iOS12.1 does not support TLS 1.3, REALITY handshake cannot establish."
+  },
+  "helloios_13": {
+    "sha256": "bf28a9a6fa4240bb7a80f727f2308b16b5b1db7f74a59d458e0d2a5d49850534",
+    "length": 517,
+    "extensions": [
+      65281,
+      0,
+      23,
+      13,
+      5,
+      18,
+      16,
+      11,
+      51,
+      45,
+      43,
+      10,
+      21
+    ],
+    "groups": [
+      29,
+      23,
+      24,
+      25
+    ],
+    "keyShares": [
+      "0x001d/32"
+    ],
+    "versions": [
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "helloios_14": {
+    "sha256": "c35961eb44dd87fd3041cafe81a6a099d84705c726e64502c7fa0c3a34fcd2f7",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24,
+      25
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "helloios_auto": {
+    "sha256": "c35961eb44dd87fd3041cafe81a6a099d84705c726e64502c7fa0c3a34fcd2f7",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24,
+      25
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "helloqq_11_1": {
+    "sha256": "2c7d22abdd95bfd0d9121745005c66002c3a1b1a115f568fc158ed37673b336c",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      17513,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "helloqq_auto": {
+    "sha256": "2c7d22abdd95bfd0d9121745005c66002c3a1b1a115f568fc158ed37673b336c",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      17513,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "hellorandomized": {
+    "error": "transport/internet/reality: Current fingerprint Randomized0 does not support TLS 1.3, REALITY handshake cannot establish."
+  },
+  "hellorandomizedalpn": {
+    "sha256": "50917ea5c84aa041781aa0311a87b4ff58470351016b2a87089748f752843a5f",
+    "length": 1501,
+    "extensions": [
+      18,
+      23,
+      65281,
+      43,
+      45,
+      11,
+      10,
+      13,
+      0,
+      35,
+      16,
+      17513,
+      51
+    ],
+    "groups": [
+      29,
+      23,
+      24,
+      25
+    ],
+    "keyShares": [
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "hellorandomizednoalpn": {
+    "sha256": "87410445f6b92ae2eaf958c3faac8a8523f72fa56ddccf96c4eccacab8c855f2",
+    "length": 1474,
+    "extensions": [
+      18,
+      45,
+      43,
+      13,
+      11,
+      35,
+      65281,
+      0,
+      10,
+      23,
+      51
+    ],
+    "groups": [
+      29,
+      23,
+      24,
+      25
+    ],
+    "keyShares": [
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      772,
+      771
+    ]
+  },
+  "hellosafari_16_0": {
+    "sha256": "4e0a40ee6da2102c26051fc2227bc188a198748b6cc6fa08de0a804bcc3623c9",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24,
+      25
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "hellosafari_26_3": {
+    "sha256": "95789e46e134333369ff7eec5d1b5f0e729bef2b2d183b626650692c8ccb670f",
+    "length": 1534,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      10794
+    ],
+    "groups": [
+      43690,
+      4588,
+      29,
+      23,
+      24,
+      25
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "hellosafari_auto": {
+    "sha256": "95789e46e134333369ff7eec5d1b5f0e729bef2b2d183b626650692c8ccb670f",
+    "length": 1534,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      10794
+    ],
+    "groups": [
+      43690,
+      4588,
+      29,
+      23,
+      24,
+      25
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "ios": {
+    "sha256": "c35961eb44dd87fd3041cafe81a6a099d84705c726e64502c7fa0c3a34fcd2f7",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24,
+      25
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "qq": {
+    "sha256": "2c7d22abdd95bfd0d9121745005c66002c3a1b1a115f568fc158ed37673b336c",
+    "length": 517,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      35,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      17513,
+      10794,
+      21
+    ],
+    "groups": [
+      43690,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "alps": [
+      "h2"
+    ]
+  },
+  "randomized@32b8ac49": {
+    "sha256": "8686dde453545d48431a068e279c26bc3c2c5f6f1e4ea55308904c7c13048fb7",
+    "length": 1503,
+    "extensions": [
+      11,
+      51,
+      35,
+      16,
+      43,
+      23,
+      10,
+      65281,
+      18,
+      5,
+      45,
+      13,
+      0
+    ],
+    "groups": [
+      4588,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "randomized@417dcd23": {
+    "sha256": "74fe7dbc0c2d2385bf332f9c59e85275efa045e2fd71e9cb92d2370365cc09ac",
+    "length": 1507,
+    "extensions": [
+      51,
+      11,
+      45,
+      43,
+      65281,
+      5,
+      10,
+      16,
+      0,
+      23,
+      13,
+      35
+    ],
+    "groups": [
+      4588,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      772,
+      771,
+      770,
+      769
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "randomized@4f4f221b": {
+    "sha256": "19389e5aeb97c19485a384cf851729f1f707a9bc20e64d3ca0cefa03accbe605",
+    "length": 1492,
+    "extensions": [
+      0,
+      11,
+      13,
+      65281,
+      35,
+      23,
+      16,
+      43,
+      45,
+      51,
+      18,
+      10
+    ],
+    "groups": [
+      4588,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "randomized@601028d9": {
+    "sha256": "d71cb276e9f0ffb621493be5318235bf347c9f96f60a760b236b5eae17688090",
+    "length": 1505,
+    "extensions": [
+      45,
+      11,
+      23,
+      10,
+      13,
+      16,
+      35,
+      5,
+      51,
+      65281,
+      43,
+      0
+    ],
+    "groups": [
+      4588,
+      29,
+      23,
+      24,
+      25
+    ],
+    "keyShares": [
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  },
+  "randomizednoalpn@32b8ac49": {
+    "sha256": "aad613a7c5d87fccc90b5764a5b58196e604d47809ccce8faf21d6dd804d9496",
+    "length": 1485,
+    "extensions": [
+      51,
+      35,
+      43,
+      5,
+      10,
+      11,
+      65281,
+      23,
+      18,
+      45,
+      13,
+      0
+    ],
+    "groups": [
+      4588,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      772,
+      771
+    ]
+  },
+  "randomizednoalpn@417dcd23": {
+    "sha256": "fe933df78b1cf19bd9d51662084fb115dc85e89c66670910559b5daad841f557",
+    "length": 1489,
+    "extensions": [
+      51,
+      13,
+      45,
+      65281,
+      5,
+      11,
+      10,
+      0,
+      23,
+      43,
+      35
+    ],
+    "groups": [
+      4588,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      772,
+      771,
+      770,
+      769
+    ]
+  },
+  "randomizednoalpn@4f4f221b": {
+    "sha256": "74141d17e2b4f01201e5b4e95926134e49fa863d6905d894478259573bb0aa41",
+    "length": 1474,
+    "extensions": [
+      23,
+      13,
+      45,
+      0,
+      35,
+      43,
+      11,
+      65281,
+      51,
+      18,
+      10
+    ],
+    "groups": [
+      4588,
+      29,
+      23,
+      24
+    ],
+    "keyShares": [
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      772,
+      771
+    ]
+  },
+  "randomizednoalpn@601028d9": {
+    "sha256": "148347d4cc68e9a40343161d3b8e4809bde428fb10c9dc6bc05de4edba2253f2",
+    "length": 1487,
+    "extensions": [
+      13,
+      23,
+      11,
+      10,
+      35,
+      45,
+      51,
+      65281,
+      43,
+      5,
+      0
+    ],
+    "groups": [
+      4588,
+      29,
+      23,
+      24,
+      25
+    ],
+    "keyShares": [
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      772,
+      771
+    ]
+  },
+  "safari": {
+    "sha256": "95789e46e134333369ff7eec5d1b5f0e729bef2b2d183b626650692c8ccb670f",
+    "length": 1534,
+    "extensions": [
+      19018,
+      0,
+      23,
+      65281,
+      10,
+      11,
+      16,
+      5,
+      13,
+      18,
+      51,
+      45,
+      43,
+      27,
+      10794
+    ],
+    "groups": [
+      43690,
+      4588,
+      29,
+      23,
+      24,
+      25
+    ],
+    "keyShares": [
+      "0xaaaa/1",
+      "0x11ec/1216",
+      "0x001d/32"
+    ],
+    "versions": [
+      6682,
+      772,
+      771
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ]
+  }
+}
