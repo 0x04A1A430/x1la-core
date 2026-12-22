@@ -131,7 +131,7 @@ jobs:
       - name: Add additional assets into package
         run: |
           cp resources/geoip.dat resources/geosite.dat build_assets/
-          cp README.md LICENSE X1LA.md build_assets/
+          cp README.md LICENSE docs/fork/X1LA.md build_assets/
 
       - name: Create ZIP archive and checksums
         shell: bash

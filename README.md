@@ -34,7 +34,7 @@
 
 ## // THE PATCH LIST
 
-The full x1la delta against the base commit lives in [`patches/x1la.patch`](patches/x1la.patch). Notes: [`X1LA.md`](X1LA.md).
+The full x1la delta against the base commit lives in [`docs/fork/x1la.patch`](docs/fork/x1la.patch). Notes: [`docs/fork/X1LA.md`](docs/fork/X1LA.md).
 
 | File | Change |
 | --- | --- |
@@ -127,12 +127,11 @@ The pipeline is intentionally boring so the wall stays clean:
 ├── common/                 shared protocol and session code
 ├── core/                   version + build identity (x1la flavor)
 ├── main/                   xray CLI entrypoint
-├── patches/x1la.patch      x1la diff against base commit
+├── docs/fork/                x1la docs and patch (X1LA.md, CONTEXT.md)
 ├── proxy/                  proxy protocols
 ├── testing/                test tiers and release gates
 ├── transport/              internet transports and system listener
 ├── docs/assets/header-*.png this README's wall art
-├── X1LA.md                 x1la patch notes and build instructions
 └── .github/workflows/      CI, release, validation, docker
 ```
 

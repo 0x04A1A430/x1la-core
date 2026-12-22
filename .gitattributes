@@ -16,6 +16,6 @@ third_party/reality/session_cache_test.go whitespace
 third_party/reality/ticket_detect*.go whitespace
 third_party/reality/ticket_survey_test.go whitespace
 
-# Unified diffs stored in patches/ contain context lines that start with a
+# Unified diffs stored in docs/fork/ contain context lines that start with a
 # space or tab by format; whitespace checks do not apply to those dumps.
-patches/*.patch -whitespace
+docs/fork/*.patch -whitespace

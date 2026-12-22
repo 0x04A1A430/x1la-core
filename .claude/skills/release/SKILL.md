@@ -20,7 +20,7 @@ completion criterion.
   `core.Version()` returns
   `fmt.Sprintf("%v.%v.%v-%04d.%s", Version_x, Version_y, Version_z, versionHHMM, customFlavor)`.
 - Tag `v26.11.10-2112.x1la`; release title `x1la-core v26.11.10-2112.x1la`. Panel output,
-  tag, and title match. Keep `X1LA.md` and `README.md` version examples in step.
+  tag, and title match. Keep `docs/fork/X1LA.md` and `README.md` version examples in step.
 - REALITY sends only the three numeric bytes `Version_x/y/z`; the stamp and flavor are
   display-only.
 - One canonical release per stamp. Release text is English. Publish on `origin`
@@ -59,7 +59,7 @@ completion criterion.
 
 4. **Stamp.** Keep `Version_x/y/z` from the base and set `versionHHMM` in
    `core/core.go` to the current UTC `DDMM` (`date -u +'%d%m'`); update
-   `core/version_test.go`, `X1LA.md`, and `README.md` to the same string.
+   `core/version_test.go`, `docs/fork/X1LA.md`, and `README.md` to the same string.
    Commit `chore(release): stamp version as DDMM.x1la`.
    Completion: `git diff --stat <candidate>..HEAD` lists only those two files;
    `go test ./core -run '^TestVersionFollowsYearMonthDayHHMM$' -count=1 -timeout 120s`

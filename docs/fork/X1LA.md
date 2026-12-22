@@ -19,7 +19,7 @@ What the patches do (for Remnawave nodes where nginx terminates TLS locally on l
 10. Additional upstream fixes — TUN TCP half-close when the outbound completes (Moonlight/RTSP), Hysteria BBR STARTUP app-limited and sampler byte-accounting fixes, VLESS Encryption 0-RTT wall-clock ticket expiry and retry on refused 0-RTT tickets, and multi-record TLS ClientHello sniffing (`common/protocol/tls`, `proxy/tun`, `proxy/vless`, `transport/internet/hysteria`).
 11. iOS/mobile memory — XHTTP servers default `h2Params.MaxReadFrameSize` to 16 KiB when unset (overridable), bounding Go HTTP/2 clients' per-stream upload scratch buffers under the iOS NetworkExtension 50 MiB limit; H2MUX inbound caps stay configurable via `smux.h2muxMaxReadFrameSize`.
 
-The full unified diff against the base commit is in `patches/x1la.patch`.
+The full unified diff against the base commit is in `docs/fork/x1la.patch`.
 
 ## Build
 
