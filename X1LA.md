@@ -3,7 +3,7 @@
 Repo: [`0x04A1A430/x1la-core`](https://github.com/0x04A1A430/x1la-core)
 
 Base: [Jolymmiles/Xray-core](https://github.com/Jolymmiles/Xray-core) `main` @ `e4b6136b` (2026-11-19).
-Version string: `Xray 26.11.10-1249.x1la (Xray, Penetrates Everything.(x1la-custom))`.
+Version string: `Xray 26.11.10-2112.x1la (Xray, Penetrates Everything.(x1la-custom))`.
 
 What the patches do (for Remnawave nodes where nginx terminates TLS locally on loopback):
 
@@ -44,13 +44,13 @@ Verify:
 
 ```sh
 ./build/xray-x1la-linux-amd64 version
-# Xray 26.11.10-1249.x1la (Xray, Penetrates Everything.(x1la-custom)) ...
+# Xray 26.11.10-2112.x1la (Xray, Penetrates Everything.(x1la-custom)) ...
 ```
 
 ## Release
 
 1. Make sure `main` is green in `Tests and Checkings`.
-2. Create a GitHub Release for the tag `v26.11.10-1249.x1la` (or the current version string) and publish it.
+2. Create a GitHub Release for the tag `v26.11.10-2112.x1la` (or the current version string) and publish it.
 3. `.github/workflows/release.yml` builds `linux/amd64` and `linux/arm64`, smoke-tests the amd64 build, and uploads zipped packages, bare binaries and `.sha256` checksums to the release.
 
 Assets:

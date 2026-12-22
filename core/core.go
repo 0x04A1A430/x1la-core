@@ -23,8 +23,8 @@ var (
 	Version_z byte = 10
 )
 
-// versionHHMM is the UTC hour and minute baked into Version().
-const versionHHMM = 1249
+// versionHHMM is the DDMM release stamp baked into Version().
+const versionHHMM = 2112
 
 var (
 	build    = "Custom"

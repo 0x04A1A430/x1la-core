@@ -1,25 +1,27 @@
 ---
 name: release
-description: Cut an x1la-core release stamped UTC YY.M.D-HHMM with the x1la flavor, from gates to a published GitHub Release.
+description: Cut an x1la-core release stamped <base>-DDMM.x1la with the x1la flavor, from gates to a published GitHub Release.
 disable-model-invocation: true
 ---
 
 # Release
 
-This fork stamps each release as UTC `YY.M.D-HHMM` and appends `.x1la`. That string is
-the panel version, the git tag (`v` prefix), and the GitHub release name. Run every
-step in order and stop at the first failed completion criterion.
+This fork keeps the base version from Jolymmiles/Xray-core (`Version_x/y/z`) and appends
+a `-DDMM.x1la` release stamp. That string is the panel version, the git tag (`v` prefix),
+and the GitHub release name. Run every step in order and stop at the first failed
+completion criterion.
 
 ## Version identity
 
-- `date -u +'%y.%-m.%-d-%H%M'` prints the stamp, e.g. 7 Oct 2026 23:04 UTC gives
-  `26.10.7-2304`. The hyphen before the time keeps it valid semver.
-- `Version_x`, `Version_y`, `Version_z` in `core/core.go` hold year, month, day;
-  `versionHHMM` holds `HHMM`; `customFlavor = "x1la"`. `core.Version()` returns
+- `date -u +'%d%m'` prints the stamp, e.g. 21 Dec 2026 gives `2112`. The hyphen before
+  the stamp keeps it valid semver.
+- `Version_x`, `Version_y`, `Version_z` in `core/core.go` come from the base
+  Jolymmiles/Xray-core; `versionHHMM` holds `DDMM`; `customFlavor = "x1la"`.
+  `core.Version()` returns
   `fmt.Sprintf("%v.%v.%v-%04d.%s", Version_x, Version_y, Version_z, versionHHMM, customFlavor)`.
-- Tag `v26.10.7-2304.x1la`; release title `x1la-core v26.10.7-2304.x1la`. Panel output,
+- Tag `v26.11.10-2112.x1la`; release title `x1la-core v26.11.10-2112.x1la`. Panel output,
   tag, and title match. Keep `X1LA.md` and `README.md` version examples in step.
-- REALITY sends only the three numeric bytes `Version_x/y/z`; the time and flavor are
+- REALITY sends only the three numeric bytes `Version_x/y/z`; the stamp and flavor are
   display-only.
 - One canonical release per stamp. Release text is English. Publish on `origin`
   (`0x04A1A430/x1la-core`), never upstream, and pass `-R 0x04A1A430/x1la-core` to every
@@ -41,7 +43,7 @@ step in order and stop at the first failed completion criterion.
 2. **Merge candidate.** Fetch `origin` with tags. Merge the reviewed branch and the
    latest `origin/main` into canonical `main`. An upstream sync lands as its own
    reviewed PR before the release, never inside it. If upstream already tagged the same
-   `vYY.M.D` triple, resolve that collision first. Completion:
+   base version, take the newer base before stamping. Completion:
    `git rev-parse refs/heads/main` is the candidate. Write `refs/heads/main`: `main`
    alone is ambiguous with the `./main` directory.
 
@@ -55,9 +57,10 @@ step in order and stop at the first failed completion criterion.
    (`AGENTS.md` "Repository-wide"); a failed process-matrix cell, race, vet or checkptr
    run blocks the stamp until a clean rerun passes.
 
-4. **Stamp.** Take the current UTC stamp and edit `core/core.go` (`Version_x/y/z`,
-   `versionHHMM`) and `core/version_test.go` to the same string (the test expects the
-   `.x1la` suffix). Commit `chore(release): stamp version as YY.M.D-HHMM.x1la UTC`.
+4. **Stamp.** Keep `Version_x/y/z` from the base and set `versionHHMM` in
+   `core/core.go` to the current UTC `DDMM` (`date -u +'%d%m'`); update
+   `core/version_test.go`, `X1LA.md`, and `README.md` to the same string.
+   Commit `chore(release): stamp version as DDMM.x1la`.
    Completion: `git diff --stat <candidate>..HEAD` lists only those two files;
    `go test ./core -run '^TestVersionFollowsYearMonthDayHHMM$' -count=1 -timeout 120s`
    is green; `go run ./main version` prints the stamp.
@@ -72,7 +75,7 @@ step in order and stop at the first failed completion criterion.
    step 3 with a fresh stamp. A commit that lands on `main` after a validation run starts
    invalidates that run: validate the new head.
 
-6. **Tag.** Create the annotated tag `vYY.M.D-HHMM.x1la` on the validated commit and
+6. **Tag.** Create the annotated tag `v<Version_x>.<Version_y>.<Version_z>-DDMM.x1la` on the validated commit and
    push it. Completion: `origin/main`, the tag's commit, and `HEAD` are the same SHA
    (`git rev-parse refs/heads/main 'refs/tags/<TAG>^{commit}'`,
    `git ls-remote origin refs/heads/main 'refs/tags/<TAG>^{}'`).
