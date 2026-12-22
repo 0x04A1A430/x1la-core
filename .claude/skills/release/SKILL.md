@@ -11,6 +11,18 @@ a `-DDMM.x1la` release stamp. That string is the panel version, the git tag (`v`
 and the GitHub release name. Run every step in order and stop at the first failed
 completion criterion.
 
+## Automated release
+
+Run the `Release` workflow (`.github/workflows/release-auto.yml`, `workflow_dispatch`)
+from `main`; it is the normal path. It computes the current UTC `DDMM`, runs
+`.github/scripts/stamp_release.py` to update `core/core.go`, `core/version_test.go`,
+`README.md`, `docs/fork/X1LA.md`, and this skill, commits the stamp to `main`, dispatches
+`Tests and Checkings` on that commit, creates and pushes the annotated tag only after the
+tests pass, creates the GitHub Release (the previous release body with its version string
+updated, unless the `notes` input overrides it), dispatches `.github/workflows/release.yml`
+with `tag=<TAG>`, and verifies all 8 assets. It refuses a stamp whose tag or release
+already exists. The manual steps below remain the fallback.
+
 ## Version identity
 
 - `date -u +'%d%m'` prints the stamp, e.g. 22 Dec 2026 gives `2212`. The hyphen before
@@ -59,9 +71,9 @@ completion criterion.
 
 4. **Stamp.** Keep `Version_x/y/z` from the base and set `versionHHMM` in
    `core/core.go` to the current UTC `DDMM` (`date -u +'%d%m'`); update
-   `core/version_test.go`, `docs/fork/X1LA.md`, and `README.md` to the same string.
-   Commit `chore(release): stamp version as DDMM.x1la`.
-   Completion: `git diff --stat <candidate>..HEAD` lists only those two files;
+   `core/version_test.go`, `docs/fork/X1LA.md`, `README.md`, and this skill to the same
+   string. Commit `chore(release): stamp version as <VERSION>`.
+   Completion: `git diff --stat <candidate>..HEAD` lists only those files;
    `go test ./core -run '^TestVersionFollowsYearMonthDayHHMM$' -count=1 -timeout 120s`
    is green; `go run ./main version` prints the stamp.
 

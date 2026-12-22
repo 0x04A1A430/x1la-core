@@ -1,0 +1,151 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: "Release notes (optional; defaults to the previous release body with the version updated)"
+        required: false
+        type: string
+
+concurrency:
+  group: release-auto
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Compute version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAMP="$(date -u +'%d%m')"
+          VERSION="$(python3 .github/scripts/stamp_release.py --stamp "$STAMP")"
+          TAG="v${VERSION}"
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null || gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "release ${TAG} already exists; one canonical release per stamp" >&2
+            exit 1
+          fi
+          {
+            echo "stamp=${STAMP}"
+            echo "version=${VERSION}"
+            echo "tag=${TAG}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Commit stamp
+        id: commit
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then
+            echo "files already stamped"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore(release): stamp version as ${VERSION}"
+            git push origin HEAD:main
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Run Tests and Checkings on the stamped commit
+        shell: bash
+        env:
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          set -euo pipefail
+          gh workflow run test.yml --ref main
+          RUN_ID=""
+          for _ in $(seq 1 30); do
+            RUN_ID="$(gh run list --workflow=test.yml --event=workflow_dispatch --limit 20 \
+              --json databaseId,headSha --jq ".[] | select(.headSha == \"${SHA}\") | .databaseId" | head -1 || true)"
+            if [ -n "${RUN_ID}" ]; then
+              break
+            fi
+            sleep 3
+          done
+          if [ -z "${RUN_ID}" ]; then
+            echo "Tests and Checkings run not found for ${SHA}" >&2
+            exit 1
+          fi
+          echo "Tests and Checkings run: ${RUN_ID}"
+          gh run watch "${RUN_ID}" --exit-status
+
+      - name: Tag validated commit
+        shell: bash
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          set -euo pipefail
+          git tag -a "${TAG}" -m "x1la-core ${VERSION}" "${SHA}"
+          git push origin "refs/tags/${TAG}"
+
+      - name: Create GitHub release
+        shell: bash
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          NOTES_INPUT: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          NOTES_FILE="$RUNNER_TEMP/release-notes.md"
+          if [ -n "${NOTES_INPUT}" ]; then
+            printf '%s\n' "${NOTES_INPUT}" > "${NOTES_FILE}"
+          else
+            PREV="$(gh release view --json body --jq .body 2>/dev/null || true)"
+            if [ -n "${PREV}" ]; then
+              printf '%s\n' "${PREV}" | python3 -c 'import re, sys; sys.stdout.write(re.sub(r"\b\d+\.\d+\.\d+-\d{4}\.x1la\b", sys.argv[1], sys.stdin.read()))' "${VERSION}" > "${NOTES_FILE}"
+            else
+              printf '**Version:** `%s`\n' "${VERSION}" > "${NOTES_FILE}"
+            fi
+          fi
+          gh release create "${TAG}" --title "x1la-core ${VERSION}" --notes-file "${NOTES_FILE}" --latest
+
+      - name: Build and upload release assets
+        shell: bash
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          gh workflow run release.yml --ref main -f "tag=${TAG}"
+          RUN_ID=""
+          for _ in $(seq 1 30); do
+            RUN_ID="$(gh run list --workflow=release.yml --event=workflow_dispatch --limit 20 \
+              --json databaseId,createdAt --jq ".[] | select(.createdAt >= \"${STARTED}\") | .databaseId" | head -1 || true)"
+            if [ -n "${RUN_ID}" ]; then
+              break
+            fi
+            sleep 3
+          done
+          if [ -z "${RUN_ID}" ]; then
+            echo "Build and Release run not found" >&2
+            exit 1
+          fi
+          gh run watch "${RUN_ID}" --exit-status
+          COUNT="$(gh release view "${TAG}" --json assets --jq '.assets | length')"
+          echo "assets=${COUNT}"
+          if [ "${COUNT}" -ne 8 ]; then
+            echo "expected 8 release assets, got ${COUNT}" >&2
+            exit 1
+          fi

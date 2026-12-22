@@ -2,6 +2,11 @@ name: Build and Release
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to build and upload (optional)"
+        required: false
+        type: string
   release:
     types: [published]
 
@@ -69,10 +74,12 @@ jobs:
       GOARCH: ${{ matrix.goarch }}
       CGO_ENABLED: 0
       ASSET_NAME: ${{ matrix.asset }}
+      RELEASE_TAG: ${{ github.event_name == 'release' && github.ref_name || inputs.tag }}
     steps:
       - name: Checkout codebase
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -119,6 +126,13 @@ jobs:
           VER="$($BIN version | head -1)"
           echo "$VER"
           echo "$VER" | grep -q 'x1la-custom'
+          if [ -n "${RELEASE_TAG:-}" ]; then
+            EXPECT="${RELEASE_TAG#v}"
+            echo "$VER" | grep -qF " ${EXPECT} " || {
+              echo "version mismatch: tag=${RELEASE_TAG} binary=${VER}" >&2
+              exit 1
+            }
+          fi
           cat > /tmp/x1la-test.json <<'JSON'
           {
             "log": {"loglevel": "warning"},
@@ -146,11 +160,11 @@ jobs:
 
       - name: Upload binaries to release
         uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # v2
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: ./${{ env.ASSET_NAME }}*
-          tag: ${{ github.ref }}
+          tag: ${{ env.RELEASE_TAG || github.ref }}
           file_glob: true
           overwrite: true
 
