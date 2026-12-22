@@ -24,7 +24,7 @@ var (
 )
 
 // versionHHMM is the DDMM release stamp baked into Version().
-const versionHHMM = 2112
+const versionHHMM = 2212
 
 var (
 	build    = "Custom"

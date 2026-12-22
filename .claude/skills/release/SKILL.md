@@ -13,13 +13,13 @@ completion criterion.
 
 ## Version identity
 
-- `date -u +'%d%m'` prints the stamp, e.g. 21 Dec 2026 gives `2112`. The hyphen before
+- `date -u +'%d%m'` prints the stamp, e.g. 22 Dec 2026 gives `2212`. The hyphen before
   the stamp keeps it valid semver.
 - `Version_x`, `Version_y`, `Version_z` in `core/core.go` come from the base
   Jolymmiles/Xray-core; `versionHHMM` holds `DDMM`; `customFlavor = "x1la"`.
   `core.Version()` returns
   `fmt.Sprintf("%v.%v.%v-%04d.%s", Version_x, Version_y, Version_z, versionHHMM, customFlavor)`.
-- Tag `v26.11.10-2112.x1la`; release title `x1la-core v26.11.10-2112.x1la`. Panel output,
+- Tag `v26.11.10-2212.x1la`; release title `x1la-core v26.11.10-2212.x1la`. Panel output,
   tag, and title match. Keep `docs/fork/X1LA.md` and `README.md` version examples in step.
 - REALITY sends only the three numeric bytes `Version_x/y/z`; the stamp and flavor are
   display-only.

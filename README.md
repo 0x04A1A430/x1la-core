@@ -24,7 +24,7 @@
 
 | Tag | What it does |
 | --- | --- |
-| `x1la` flavor | `core.Version()` ships as `26.11.10-2112.x1la` and the codename carries `(x1la-custom)` — you can see whose build is running. |
+| `x1la` flavor | `core.Version()` ships as `26.11.10-2212.x1la` and the codename carries `(x1la-custom)` — you can see whose build is running. |
 | `X-Forwarded-For` | Loopback peers are trusted for `X-Forwarded-For` automatically. No `sockopt.trustedXForwardedFor` needed from the panel. |
 | `PROXY v1` | The system listener detects an nginx PROXY protocol v1 header on loopback peers and preserves the physical peer address. |
 | Real presence | When the physical peer is loopback, presence falls back to the inbound source address (the real client from XFF) instead of recording `127.0.0.1`. |
@@ -81,7 +81,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
   -ldflags "-s -w" -o build/xray-x1la-linux-amd64 ./main
 
 ./build/xray-x1la-linux-amd64 version
-# Xray 26.11.10-2112.x1la (Xray, Penetrates Everything.(x1la-custom)) ...
+# Xray 26.11.10-2212.x1la (Xray, Penetrates Everything.(x1la-custom)) ...
 ```
 
 Install on a node:
